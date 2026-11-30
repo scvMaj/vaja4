@@ -6,9 +6,10 @@ export default function Layout() {
       screenOptions={{
         headerTransparent: false,
         headerStyle: {
-          backgroundColor: '#ffffff',
+          backgroundColor: '#f5f5f5',
         },
-        headerTintColor: '#000000',
+        headerTintColor: '#222222',
+        headerShadowVisible: false,
       }}
     >
       <Stack.Screen
