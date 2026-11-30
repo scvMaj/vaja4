@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Podrobnosti() {
   return (
-    <SafeAreaView style={{ flex: 1, padding: 20 }} edges={['left', 'right', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, padding: 20 }}>
       <Text>Podatki o liku</Text>
     </SafeAreaView>
   );

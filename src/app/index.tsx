@@ -1,11 +1,15 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Button, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+
+type Lik = {
+  id: number;
+  name: string;
+  image: string;
+  species: string;
+};
 
 export default function Domov() {
-  const router = useRouter();
-  const [liki, setLiki] = useState([]);
+  const [liki, setLiki] = useState<Lik[]>([]);
 
   async function naloziLike() {
     const odgovor = await fetch('https://rickandmortyapi.com/api/character');
@@ -19,14 +23,55 @@ export default function Domov() {
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1, padding: 20 }}>
-      <Text>Seznam likov</Text>
-      <Text>Število pridobljenih likov: {liki.length}</Text>
+    <View style={styles.ozadje}>
+      <FlatList
+        data={liki}
+        keyExtractor={lik => lik.id.toString()}
+        renderItem={({ item }) => (
+          <View style={styles.kartica}>
+            <Image
+              source={{ uri: item.image }}
+              style={styles.slika}
+            />
 
-      <Button
-        title="Podrobnosti"
-        onPress={() => router.push('/podrobnosti')}
+            <View>
+              <Text style={styles.ime}>{item.name}</Text>
+              <Text style={styles.vrsta}>{item.species}</Text>
+            </View>
+          </View>
+        )}
       />
-    </SafeAreaView>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  ozadje: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    padding: 15,
+  },
+  kartica: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#eeeeee',
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: 8,
+    gap: 15,
+  },
+  slika: {
+    width: 75,
+    height: 75,
+    borderRadius: 5,
+  },
+  ime: {
+    fontSize: 17,
+    fontWeight: 'bold',
+  },
+  vrsta: {
+    fontSize: 14,
+    color: '#666666',
+    marginTop: 5,
+  },
+});
