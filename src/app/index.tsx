@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Button, FlatList, Image, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Button, FlatList, Image, RefreshControl, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 type Lik = {
   id: number;
@@ -14,6 +14,7 @@ export default function Domov() {
   const [nalaganje, setNalaganje] = useState(true);
   const [napaka, setNapaka] = useState(false);
   const [osvezevanje, setOsvezevanje] = useState(false);
+  const [iskanje, setIskanje] = useState('');
   const router = useRouter();
 
   async function naloziLike(osvezi = false) {
@@ -46,6 +47,10 @@ export default function Domov() {
     naloziLike();
   }, []);
 
+  const filtriraniLiki = liki.filter(lik =>
+    lik.name.toLowerCase().includes(iskanje.trim().toLowerCase())
+  );
+
   if (nalaganje) {
     return (
       <View style={styles.sredina}>
@@ -67,14 +72,25 @@ export default function Domov() {
 
   return (
     <View style={styles.ozadje}>
+      <TextInput
+        style={styles.iskalnik}
+        placeholder="Poisci lik..."
+        placeholderTextColor="#888888"
+        value={iskanje}
+        onChangeText={setIskanje}
+      />
+
       <FlatList
-        data={liki}
+        data={filtriraniLiki}
         keyExtractor={lik => lik.id.toString()}
         refreshControl={
           <RefreshControl
             refreshing={osvezevanje}
             onRefresh={() => naloziLike(true)}
           />
+        }
+        ListEmptyComponent={
+          <Text style={styles.prazno}>Ni zadetkov.</Text>
         }
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -113,6 +129,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     gap: 10,
   },
+  iskalnik: {
+    backgroundColor: '#eeeeee',
+    color: '#222222',
+    padding: 12,
+    borderRadius: 8,
+    fontSize: 16,
+    marginBottom: 15,
+  },
   kartica: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -135,5 +159,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666666',
     marginTop: 5,
+  },
+  prazno: {
+    textAlign: 'center',
+    marginTop: 20,
+    color: '#666666',
   },
 });
