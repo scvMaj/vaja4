@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Button, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Button, FlatList, Image, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type Lik = {
   id: number;
@@ -13,10 +13,16 @@ export default function Domov() {
   const [liki, setLiki] = useState<Lik[]>([]);
   const [nalaganje, setNalaganje] = useState(true);
   const [napaka, setNapaka] = useState(false);
+  const [osvezevanje, setOsvezevanje] = useState(false);
   const router = useRouter();
 
-  async function naloziLike() {
-    setNalaganje(true);
+  async function naloziLike(osvezi = false) {
+    if (osvezi) {
+      setOsvezevanje(true);
+    } else {
+      setNalaganje(true);
+    }
+
     setNapaka(false);
 
     try {
@@ -32,6 +38,7 @@ export default function Domov() {
       setNapaka(true);
     } finally {
       setNalaganje(false);
+      setOsvezevanje(false);
     }
   }
 
@@ -53,7 +60,7 @@ export default function Domov() {
       <View style={styles.sredina}>
         <Text>Napaka pri pridobivanju podatkov.</Text>
         <Text>Preveri internetno povezavo.</Text>
-        <Button title="Poskusi znova" onPress={naloziLike} />
+        <Button title="Poskusi znova" onPress={() => naloziLike()} />
       </View>
     );
   }
@@ -63,6 +70,12 @@ export default function Domov() {
       <FlatList
         data={liki}
         keyExtractor={lik => lik.id.toString()}
+        refreshControl={
+          <RefreshControl
+            refreshing={osvezevanje}
+            onRefresh={() => naloziLike(true)}
+          />
+        }
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.kartica}
