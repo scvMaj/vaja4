@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Button, FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type Lik = {
   id: number;
@@ -11,18 +11,52 @@ type Lik = {
 
 export default function Domov() {
   const [liki, setLiki] = useState<Lik[]>([]);
+  const [nalaganje, setNalaganje] = useState(true);
+  const [napaka, setNapaka] = useState(false);
   const router = useRouter();
 
   async function naloziLike() {
-    const odgovor = await fetch('https://rickandmortyapi.com/api/character');
-    const podatki = await odgovor.json();
+    setNalaganje(true);
+    setNapaka(false);
 
-    setLiki(podatki.results);
+    try {
+      const odgovor = await fetch('https://rickandmortyapi.com/api/character');
+
+      if (!odgovor.ok) {
+        throw new Error();
+      }
+
+      const podatki = await odgovor.json();
+      setLiki(podatki.results);
+    } catch {
+      setNapaka(true);
+    } finally {
+      setNalaganje(false);
+    }
   }
 
   useEffect(() => {
     naloziLike();
   }, []);
+
+  if (nalaganje) {
+    return (
+      <View style={styles.sredina}>
+        <ActivityIndicator size="large" color="#333333" />
+        <Text>Nalaganje likov...</Text>
+      </View>
+    );
+  }
+
+  if (napaka) {
+    return (
+      <View style={styles.sredina}>
+        <Text>Napaka pri pridobivanju podatkov.</Text>
+        <Text>Preveri internetno povezavo.</Text>
+        <Button title="Poskusi znova" onPress={naloziLike} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.ozadje}>
@@ -58,6 +92,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#ffffff',
     padding: 15,
+  },
+  sredina: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    gap: 10,
   },
   kartica: {
     flexDirection: 'row',

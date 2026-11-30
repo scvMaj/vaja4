@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Button, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 type Lik = {
   name: string;
@@ -19,24 +19,55 @@ type Lik = {
 export default function Podrobnosti() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [lik, setLik] = useState<Lik | null>(null);
+  const [nalaganje, setNalaganje] = useState(true);
+  const [napaka, setNapaka] = useState(false);
 
   async function naloziLik() {
-    const odgovor = await fetch(
-      'https://rickandmortyapi.com/api/character/' + id
-    );
+    setNalaganje(true);
+    setNapaka(false);
 
-    const podatki = await odgovor.json();
-    setLik(podatki);
+    try {
+      if (!id) {
+        throw new Error();
+      }
+
+      const odgovor = await fetch(
+        'https://rickandmortyapi.com/api/character/' + id
+      );
+
+      if (!odgovor.ok) {
+        throw new Error();
+      }
+
+      const podatki = await odgovor.json();
+      setLik(podatki);
+    } catch {
+      setNapaka(true);
+    } finally {
+      setNalaganje(false);
+    }
   }
 
   useEffect(() => {
-    if (id) {
-      naloziLik();
-    }
+    naloziLik();
   }, [id]);
 
-  if (!lik) {
-    return <Text>Nalaganje...</Text>;
+  if (nalaganje) {
+    return (
+      <View style={styles.sredina}>
+        <ActivityIndicator size="large" color="#333333" />
+        <Text>Nalaganje podatkov...</Text>
+      </View>
+    );
+  }
+
+  if (napaka || !lik) {
+    return (
+      <View style={styles.sredina}>
+        <Text>Podatkov ni bilo mogoče pridobiti.</Text>
+        <Button title="Poskusi znova" onPress={naloziLik} />
+      </View>
+    );
   }
 
   return (
@@ -62,6 +93,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#ffffff',
     padding: 20,
+  },
+  sredina: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    gap: 10,
   },
   slika: {
     width: '100%',
