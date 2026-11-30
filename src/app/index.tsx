@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type Lik = {
   id: number;
@@ -10,6 +11,7 @@ type Lik = {
 
 export default function Domov() {
   const [liki, setLiki] = useState<Lik[]>([]);
+  const router = useRouter();
 
   async function naloziLike() {
     const odgovor = await fetch('https://rickandmortyapi.com/api/character');
@@ -28,17 +30,23 @@ export default function Domov() {
         data={liki}
         keyExtractor={lik => lik.id.toString()}
         renderItem={({ item }) => (
-          <View style={styles.kartica}>
+          <TouchableOpacity
+            style={styles.kartica}
+            onPress={() => router.push({
+              pathname: '/podrobnosti',
+              params: { id: item.id.toString() },
+            })}
+          >
             <Image
               source={{ uri: item.image }}
               style={styles.slika}
             />
 
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.ime}>{item.name}</Text>
               <Text style={styles.vrsta}>{item.species}</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         )}
       />
     </View>
